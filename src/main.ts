@@ -3,6 +3,8 @@ import { SlashSuggest } from "./slash";
 import { insertTable, openTablePicker } from "./table";
 import { codeLanguagePicker } from "./codelang-view";
 import { handlePaste, PasteLinkMode } from "./pastelink-view";
+import { commentExtension, toggleCommentIn } from "./comments-view";
+import type { EditorView } from "@codemirror/view";
 
 interface SlashSettings {
   /** The "/" menu itself. */
@@ -15,6 +17,10 @@ interface SlashSettings {
   autoDetectLanguage: boolean;
   /** Pasting a lone URL: ask (URL or page title), always the title, or plain URL. */
   pasteLinks: PasteLinkMode;
+  /** Hide the %% of comments in Live Preview, even on the line you're editing. */
+  hideCommentMarkers: boolean;
+  /** Ctrl/Cmd+/ toggles a comment on and off, like VS Code. */
+  commentToggle: boolean;
 }
 
 const DEFAULT_SETTINGS: SlashSettings = {
@@ -23,6 +29,8 @@ const DEFAULT_SETTINGS: SlashSettings = {
   codeLanguagePicker: true,
   autoDetectLanguage: true,
   pasteLinks: "ask",
+  hideCommentMarkers: true,
+  commentToggle: true,
 };
 
 /** What other plugins can call: `app.plugins.plugins.slashcommands.api`. */
@@ -69,12 +77,36 @@ export default class SlashCommandsPlugin extends Plugin {
         () => this.settings.autoDetectLanguage
       ));
 
+    // %% comments: hidden markers + a Ctrl+/ that toggles both ways.
+    this.registerEditorExtension(commentExtension(() => this.settings.hideCommentMarkers));
+    this.takeOverToggleComment();
+
     // Paste a URL → keep it, or turn it into [Page title](url).
     this.registerEvent(
       this.app.workspace.on("editor-paste", (evt, editor) => handlePaste(this.app, evt, editor, this.settings.pasteLinks))
     );
 
     this.addSettingTab(new SlashSettingTab(this));
+  }
+
+  /**
+   * Point Obsidian's own "Toggle comment" (Ctrl/Cmd+/, or whatever it's bound
+   * to) at our both-ways toggle while the setting is on. Restored on unload.
+   */
+  private takeOverToggleComment(): void {
+    type Cmd = { editorCallback?: (editor: Editor, ctx: unknown) => unknown };
+    const commands = (this.app as unknown as { commands?: { commands?: Record<string, Cmd> } }).commands;
+    const cmd = commands?.commands?.["editor:toggle-comments"];
+    const original = cmd?.editorCallback;
+    if (!cmd || !original) return;
+    cmd.editorCallback = (editor, ctx) => {
+      const cm = (editor as Editor & { cm?: EditorView }).cm;
+      if (this.settings.commentToggle && cm) return toggleCommentIn(cm);
+      return original.call(cmd, editor, ctx);
+    };
+    this.register(() => {
+      cmd.editorCallback = original;
+    });
   }
 
   async saveSettings(): Promise<void> {
@@ -158,6 +190,34 @@ class SlashSettingTab extends PluginSettingTab {
             this.plugin.settings.pasteLinks = v as PasteLinkMode;
             await this.plugin.saveSettings();
           })
+      );
+
+    new Setting(containerEl)
+      .setName("Hide comment markers")
+      .setDesc(
+        "In Live Preview, hide the %% around comments, even on the line you're editing. The cursor jumps over " +
+          "the hidden markers and Backspace removes a whole %% at once. Source mode always shows them."
+      )
+      .addToggle((t) =>
+        t.setValue(this.plugin.settings.hideCommentMarkers).onChange(async (v) => {
+          this.plugin.settings.hideCommentMarkers = v;
+          await this.plugin.saveSettings();
+          this.plugin.app.workspace.updateOptions(); // redraw open editors now
+        })
+      );
+
+    new Setting(containerEl)
+      .setName("Ctrl/Cmd+/ toggles comments")
+      .setDesc(
+        "Like VS Code: press once to comment, again to uncomment. With just a cursor it comments the line " +
+          "(list and quote markers stay outside); inside a comment it removes that comment's %%. " +
+          "Off = Obsidian's own Ctrl+/, which only adds markers."
+      )
+      .addToggle((t) =>
+        t.setValue(this.plugin.settings.commentToggle).onChange(async (v) => {
+          this.plugin.settings.commentToggle = v;
+          await this.plugin.saveSettings();
+        })
       );
 
     containerEl.createEl("p", {

@@ -14,3 +14,4 @@ execFileSync(process.execPath, ["test/slash.test.cjs"], { stdio: "inherit" });
 execFileSync(process.execPath, ["test/codelang.test.cjs"], { stdio: "inherit" });
 execFileSync(process.execPath, ["test/pastelink.test.cjs"], { stdio: "inherit" });
 execFileSync(process.execPath, ["test/detect.test.cjs"], { stdio: "inherit" });
+execFileSync(process.execPath, ["test/comments.test.cjs"], { stdio: "inherit" });

@@ -5,3 +5,4 @@ export * from "../src/blocks";
 export * from "../src/codelang";
 export * from "../src/pastelink";
 export * from "../src/codelang-detect";
+export * from "../src/comments";

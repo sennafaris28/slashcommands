@@ -52,6 +52,20 @@ and the menu gets out of the way; arrows + Enter pick from it. Pasting inside co
 frontmatter or a link you're writing by hand (`](`, `<`, `[[`) always stays a plain URL, and pasting over a
 selection is left to Obsidian. Only the page you pasted is contacted, and only when you ask for its title.
 
+## Comments
+
+Obsidian comments (`%%like this%%`) behave like comments in VS Code:
+
+- **Ctrl/Cmd+/ toggles.** Press once to comment, again to uncomment. With just a cursor it comments the
+  whole line (indent, list, task and quote markers stay outside); with a selection on one line it wraps
+  exactly that text; a selection over several lines wraps those lines. Inside a comment, or with a
+  selection touching comments, it removes their `%%` instead. It works wherever Obsidian's own
+  *Toggle comment* does, including editors inside modals, and follows your hotkey if you rebind it.
+- **Hidden markers.** In Live Preview the `%%` are hidden even on the line you're editing, so a comment
+  reads as plain (theme-styled) text. The cursor hops over the hidden markers so every arrow press moves
+  visibly, and Backspace / Delete next to one remove the character beyond it, never half a marker; an
+  empty `%%%%` goes in one press. Source mode always shows the markers. `%%` inside code doesn't count.
+
 ## Settings
 
 - **Slash menu** — on/off. Turn it off if you use Obsidian's core *Slash commands* plugin; both open on `/`.
@@ -59,6 +73,8 @@ selection is left to Obsidian. Only the page you pasted is contacted, and only w
 - **Code block language picker** — on/off.
 - **Detect code block language** — on/off (on by default; needs the picker).
 - **Pasted links** — Ask each time (default), Always page title, or Always keep URL.
+- **Hide comment markers** — on/off (on by default).
+- **Ctrl/Cmd+/ toggles comments** — on/off (on by default). Off = Obsidian's own Toggle comment.
 
 ## For other plugins
 
