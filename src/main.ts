@@ -5,6 +5,7 @@ import { codeLanguagePicker } from "./codelang-view";
 import { handlePaste, PasteLinkMode } from "./pastelink-view";
 import { commentExtension, toggleCommentIn } from "./comments-view";
 import type { EditorView } from "@codemirror/view";
+import { copyCodeExtension } from "./copycode";
 
 interface SlashSettings {
   /** The "/" menu itself. */
@@ -21,6 +22,8 @@ interface SlashSettings {
   hideCommentMarkers: boolean;
   /** Ctrl/Cmd+/ toggles a comment on and off, like VS Code. */
   commentToggle: boolean;
+  /** Copying a code block (or one inline code span) leaves the ``` / backticks behind. */
+  copyCodeClean: boolean;
 }
 
 const DEFAULT_SETTINGS: SlashSettings = {
@@ -31,6 +34,7 @@ const DEFAULT_SETTINGS: SlashSettings = {
   pasteLinks: "ask",
   hideCommentMarkers: true,
   commentToggle: true,
+  copyCodeClean: true,
 };
 
 /** What other plugins can call: `app.plugins.plugins.slashcommands.api`. */
@@ -80,6 +84,9 @@ export default class SlashCommandsPlugin extends Plugin {
     // %% comments: hidden markers + a Ctrl+/ that toggles both ways.
     this.registerEditorExtension(commentExtension(() => this.settings.hideCommentMarkers));
     this.takeOverToggleComment();
+
+    // Copy code without its fences / backticks.
+    this.registerEditorExtension(copyCodeExtension(() => this.settings.copyCodeClean));
 
     // Paste a URL → keep it, or turn it into [Page title](url).
     this.registerEvent(
@@ -216,6 +223,19 @@ class SlashSettingTab extends PluginSettingTab {
       .addToggle((t) =>
         t.setValue(this.plugin.settings.commentToggle).onChange(async (v) => {
           this.plugin.settings.commentToggle = v;
+          await this.plugin.saveSettings();
+        })
+      );
+
+    new Setting(containerEl)
+      .setName("Copy code without backticks")
+      .setDesc(
+        "Copying a code block leaves out its ``` fence lines (and any > callout prefix); copying exactly one " +
+          "inline `code` span leaves out the backticks. Copying more than that (prose around the code) keeps the markdown."
+      )
+      .addToggle((t) =>
+        t.setValue(this.plugin.settings.copyCodeClean).onChange(async (v) => {
+          this.plugin.settings.copyCodeClean = v;
           await this.plugin.saveSettings();
         })
       );

@@ -66,6 +66,12 @@ Obsidian comments (`%%like this%%`) behave like comments in VS Code:
   visibly, and Backspace / Delete next to one remove the character beyond it, never half a marker; an
   empty `%%%%` goes in one press. Source mode always shows the markers. `%%` inside code doesn't count.
 
+## Copy code without backticks
+
+Select a code block in the editor and copy: you get just the code, without the ```` ``` ```` fence lines
+(and without the `>` prefix inside callouts). Copy exactly one inline `` `code` `` span and the backticks stay
+behind too. Copy more than that, like a paragraph with a code block in it, and the markdown is kept as is.
+
 ## Settings
 
 - **Slash menu** — on/off. Turn it off if you use Obsidian's core *Slash commands* plugin; both open on `/`.
@@ -75,6 +81,7 @@ Obsidian comments (`%%like this%%`) behave like comments in VS Code:
 - **Pasted links** — Ask each time (default), Always page title, or Always keep URL.
 - **Hide comment markers** — on/off (on by default).
 - **Ctrl/Cmd+/ toggles comments** — on/off (on by default). Off = Obsidian's own Toggle comment.
+- **Copy code without backticks** — on/off (on by default).
 
 ## For other plugins
 
