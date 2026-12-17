@@ -7,3 +7,4 @@ export * from "../src/pastelink";
 export * from "../src/codelang-detect";
 export * from "../src/comments";
 export * from "../src/copycode";
+export * from "../src/checkbox";

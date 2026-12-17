@@ -6,6 +6,7 @@ import { handlePaste, PasteLinkMode } from "./pastelink-view";
 import { commentExtension, toggleCommentIn } from "./comments-view";
 import type { EditorView } from "@codemirror/view";
 import { copyCodeExtension } from "./copycode";
+import { registerCheckboxCycle } from "./checkbox";
 
 interface SlashSettings {
   /** The "/" menu itself. */
@@ -24,6 +25,8 @@ interface SlashSettings {
   commentToggle: boolean;
   /** Copying a code block (or one inline code span) leaves the ``` / backticks behind. */
   copyCodeClean: boolean;
+  /** Clicking a task box cycles [ ] → [x] → [-] (cancelled) instead of toggling. */
+  checkboxCycle: boolean;
 }
 
 const DEFAULT_SETTINGS: SlashSettings = {
@@ -35,6 +38,7 @@ const DEFAULT_SETTINGS: SlashSettings = {
   hideCommentMarkers: true,
   commentToggle: true,
   copyCodeClean: true,
+  checkboxCycle: true,
 };
 
 /** What other plugins can call: `app.plugins.plugins.slashcommands.api`. */
@@ -87,6 +91,9 @@ export default class SlashCommandsPlugin extends Plugin {
 
     // Copy code without its fences / backticks.
     this.registerEditorExtension(copyCodeExtension(() => this.settings.copyCodeClean));
+
+    // Task boxes: blank → done → cancelled.
+    registerCheckboxCycle(this, () => this.settings.checkboxCycle);
 
     // Paste a URL → keep it, or turn it into [Page title](url).
     this.registerEvent(
@@ -223,6 +230,19 @@ class SlashSettingTab extends PluginSettingTab {
       .addToggle((t) =>
         t.setValue(this.plugin.settings.commentToggle).onChange(async (v) => {
           this.plugin.settings.commentToggle = v;
+          await this.plugin.saveSettings();
+        })
+      );
+
+    new Setting(containerEl)
+      .setName("Checkbox: blank → done → cancelled")
+      .setDesc(
+        "Clicking a task box goes [ ] → [x] → [-] → [ ] instead of just toggling; [-] shows as a cross. " +
+          "Custom marks like [/] or [>] keep Obsidian's own behaviour."
+      )
+      .addToggle((t) =>
+        t.setValue(this.plugin.settings.checkboxCycle).onChange(async (v) => {
+          this.plugin.settings.checkboxCycle = v;
           await this.plugin.saveSettings();
         })
       );

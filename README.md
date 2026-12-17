@@ -66,6 +66,12 @@ Obsidian comments (`%%like this%%`) behave like comments in VS Code:
   visibly, and Backspace / Delete next to one remove the character beyond it, never half a marker; an
   empty `%%%%` goes in one press. Source mode always shows the markers. `%%` inside code doesn't count.
 
+## Checkbox: blank → done → cancelled
+
+Clicking a task box cycles `- [ ]` → `- [x]` → `- [-]` → `- [ ]` instead of just toggling, in Live Preview and
+Reading view. `[-]` shows as a grey box with a cross and faded, struck-through text. Custom marks like `[/]` or
+`[>]` keep Obsidian's own behaviour.
+
 ## Copy code without backticks
 
 Select a code block in the editor and copy: you get just the code, without the ```` ``` ```` fence lines
@@ -82,6 +88,7 @@ behind too. Copy more than that, like a paragraph with a code block in it, and t
 - **Hide comment markers** — on/off (on by default).
 - **Ctrl/Cmd+/ toggles comments** — on/off (on by default). Off = Obsidian's own Toggle comment.
 - **Copy code without backticks** — on/off (on by default).
+- **Checkbox: blank → done → cancelled** — on/off (on by default).
 
 ## For other plugins
 
